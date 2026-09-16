@@ -6,13 +6,16 @@ on:
       - master
     tags:
       - '*'
+    paths-ignore:
+      - 'README.md'
+      - '**.md'
+      - 'image.jpg'
   workflow_dispatch:
     inputs:
       tag:
         type: string
         description: 'Tag name to be created (optional)'
         required: false
-
 
 jobs:
   build:

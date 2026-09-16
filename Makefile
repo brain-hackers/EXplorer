@@ -10,7 +10,7 @@ MODNAME      := filemgr
 APPTITLE     := File Manager
 APPID        := FILEM
 APPMOD       := $(TARGET).d01
-BUILD_VERSION := 2.0.2
+BUILD_VERSION := 2.0.3
 BUILD_GIT_HASH := $(shell git describe --tags --always)
 GEN_VERSION_H := src/version_generated.h
 

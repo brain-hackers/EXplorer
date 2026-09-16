@@ -23,14 +23,17 @@ GPL-2.0 でライセンスされている [Gnuboy EX](https://github.com/brijohn
 
 ---
 # Progress
+
 - [x] show help
 - [x] get file type and folder display properly
-- [ ] Code sharing (library creation) 
-- [ ] display file size 
+- [ ] Code sharing (library creation)
+- [ ] display file size
 - [x] show Internal and SD size
 - [x] navigate into folders
-- [x] create file / folders 
-- [ ] rename files/folders 
-- [ ] copy files/folders 
-- [ ] move files/folders 
-- [x] delete files/folders 
+- [x] create file / folders
+- [ ] rename files/folders
+- [x] copy internal files to SD card
+- [ ] move files/folders
+- [x] delete files/folders
+- [x] format SD card
+- [x] binary (hex) viewer for internal / SD files

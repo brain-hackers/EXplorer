@@ -26,9 +26,10 @@ int scroll_offset = 0;
 int selected_index = 0;
 int prev_selected_index = 0;
 int refresh_needed = 1;
-static char *drive[2] = {
+static char *drive[3] = {
     "\\\\drv0\\",  // 内蔵ドライブ
-    "\\\\crd0\\"   // SDカード
+    "\\\\crd0\\",   // SDカード
+    "\\\\drv1\\"   // SDカード(読み取り専用)
 };
 
 // 選択されたファイル名を取得
@@ -150,6 +151,11 @@ int main(void) {
     // VRAMにコピー（画面に反映）
     lcdc_copy_vram();
 
+
+    //
+    //
+    //
+    //
     // 入力待機ループ
     while (1) {
         keypad_read();
@@ -159,7 +165,7 @@ int main(void) {
             return -2;
         }
         if (get_key_state(KEY_BACK)){// ルートディレクトリに戻る
-          return 0;
+          return 0;//シンプルイズベスト
         }
         if (get_key_state(KEY_ENTER)){
           // 選択されたファイル名を取得
@@ -187,7 +193,7 @@ int main(void) {
                 if (fd >= 0) {
                     int fs = sys_get_filesize(fd);
                     if (fs >= 0) {
-                        sprintf(info_size, "[INFO] File size: %lu bytes", (unsigned long)fs);
+                        sprintf(info_size, "[INFO] File size: %d bytes", (unsigned long)fs);
                     } else {
                         sprintf(info_size, "[INFO] File size: Unknown");
                     }
@@ -298,7 +304,12 @@ int main(void) {
                 }
                 return 0;
             }
-
+            if (sel == 5) {
+                // ユーザーがキャンセルを選択
+                refresh_needed = 1;
+                lcdc_copy_vram();
+                return 0;
+            }
           }
 
 
@@ -421,7 +432,7 @@ int main(void) {
         if (get_key_state(KEY_RIGHT)){// サブメニュー（ファイル/ディレクトリ作成）
             const char *items[] = {
                 "Create File",
-                "Create Directory",
+                "Create Directory",        
                 "About Storage Limits(MiB)",
                 "About Storage Limits(KiB)",
                 "About Storage Limits(bytes)",
@@ -546,9 +557,38 @@ int main(void) {
             return 0;
         }
         if (get_key_state(KEY_LEFT)){// ドライブ切り替え（SDカード）
+            if (get_key_state(KEY_LEFT)){while(get_key_state(KEY_LEFT)){keypad_read();}}// キーリピート防止
+            const char *items[] = {
+                "=== Drive Switch ===",
+                "drv0: Internal Drive",        
+                "crd0: SD Card",
+                "crd1: SD Card 2 (If it exists)",
+            };
+            int sel = user_select_dialog(items, 4);
+            int drive_index;
+            if (sel == 1) {
+                // 内蔵ドライブに切り替え
+                drive_index = 0;
+            } else if (sel == 2) {
+                drive_index = 1;
+            } else if (sel == 3) {
+                drive_index = 2;
+            } else {
+                // ユーザーがキャンセルまたは無効な選択をした場合、何もしない
+                refresh_needed = 1;
+                lcdc_copy_vram();
+                return 0;
+            }
+            size_t needed = strlen(drive[drive_index]) + strlen("*") + 1; /* drive + '*' + '\0' */
+
+
+
+
+
+
           /* Ensure 'path' buffer is large enough for drive[1] and '*' */
           {
-              size_t needed = strlen(drive[1]) + strlen("*") + 1; /* drive + '*' + '\0' */
+              
               char *new_path = (char *)memmgr_alloc(needed);
               if (!new_path) {
                   /* Allocation failed; abort drive switch to avoid overflow */
@@ -563,7 +603,7 @@ int main(void) {
               }
               path = new_path;
           }
-          strcpy(path, drive[1]);
+          strcpy(path, drive[drive_index]);
           strcat(path, "*");
           
           // 前のファイルリストを解放
@@ -645,19 +685,6 @@ int main(void) {
               keypad_read();
           }
           return 0;
-        }
-        if (get_key_state(KEY_CHAR_C)){// Copy関数の作成用（未実装）
-            char src_path[64] ;
-            char dest_path[64] ;
-            sprintf(src_path, "%s%s", drive[0], "C168_NOR.BIN");  // "\\\\sd0\\TEST"
-            sprintf(dest_path, "%s%s", drive[1], "C168_NOR.BIN");  // "\\\\sd0\\TEST2"
-            file_copy(src_path,dest_path);
-            refresh_needed = 1;
-            lcdc_copy_vram();
-            while (get_key_state(KEY_CHAR_C))
-            {
-                keypad_read();
-            }
         }
         if (refresh_needed) {// 画面を更新
             // 前のカーソルを消去（黒で上書き）
